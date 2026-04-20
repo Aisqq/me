@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.SearchLogMapper">
+
+    <resultMap id="SearchLogResultMap" type="com.law.education.entity.SearchLog">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="keyword" property="keyword"/>
+        <result column="result_count" property="resultCount"/>
+        <result column="cost_ms" property="costMs"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.law.education.entity.SearchLog" useGeneratedKeys="true" keyProperty="id">
+        insert into search_log (user_id, keyword, result_count, cost_ms, created_at)
+        values (#{userId}, #{keyword}, #{resultCount}, #{costMs}, #{createdAt})
+    </insert>
+
+    <select id="selectRecent" resultMap="SearchLogResultMap">
+        select id, user_id, keyword, result_count, cost_ms, created_at
+        from search_log
+        <if test="userId != null">
+            where user_id = #{userId}
+        </if>
+        order by created_at desc, id desc
+        limit #{limit}
+    </select>
+</mapper>

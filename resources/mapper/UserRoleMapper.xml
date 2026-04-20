@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.UserRoleMapper">
+
+    <insert id="insert" parameterType="com.law.education.entity.UserRole">
+        insert into user_role (user_id, role_id)
+        values (#{userId}, #{roleId})
+    </insert>
+
+    <delete id="deleteByUserId">
+        delete from user_role where user_id = #{userId}
+    </delete>
+
+    <select id="selectRoleIdsByUserId" resultType="java.lang.Long">
+        select role_id from user_role where user_id = #{userId}
+    </select>
+</mapper>

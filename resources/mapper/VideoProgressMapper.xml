@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.VideoProgressMapper">
+
+    <resultMap id="VideoProgressResultMap" type="com.law.education.entity.VideoProgress">
+        <result column="user_id" property="userId"/>
+        <result column="video_id" property="videoId"/>
+        <result column="progress_sec" property="progressSec"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectByUserAndVideo" resultMap="VideoProgressResultMap">
+        select user_id, video_id, progress_sec, updated_at
+        from video_progress
+        where user_id = #{userId} and video_id = #{videoId}
+    </select>
+
+    <select id="selectByUserId" resultMap="VideoProgressResultMap">
+        select user_id, video_id, progress_sec, updated_at
+        from video_progress
+        where user_id = #{userId}
+        order by updated_at desc
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.VideoProgress">
+        insert into video_progress (user_id, video_id, progress_sec, updated_at)
+        values (#{userId}, #{videoId}, #{progressSec}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.VideoProgress">
+        update video_progress
+        set progress_sec = #{progressSec},
+            updated_at = #{updatedAt}
+        where user_id = #{userId} and video_id = #{videoId}
+    </update>
+</mapper>

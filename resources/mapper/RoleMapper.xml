@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.RoleMapper">
+
+    <resultMap id="RoleResultMap" type="com.law.education.entity.Role">
+        <id column="id" property="id"/>
+        <result column="code" property="code"/>
+        <result column="name" property="name"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="RoleResultMap">
+        select id, code, name, created_at
+        from role
+        where id = #{id}
+    </select>
+
+    <select id="selectByCode" resultMap="RoleResultMap">
+        select id, code, name, created_at
+        from role
+        where code = #{code}
+    </select>
+
+    <select id="selectAll" resultMap="RoleResultMap">
+        select id, code, name, created_at
+        from role
+        order by id asc
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.Role" useGeneratedKeys="true" keyProperty="id">
+        insert into role (code, name, created_at)
+        values (#{code}, #{name}, #{createdAt})
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.Role">
+        update role
+        <set>
+            <if test="code != null">code = #{code},</if>
+            <if test="name != null">name = #{name},</if>
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

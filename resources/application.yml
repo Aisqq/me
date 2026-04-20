@@ -1,0 +1,95 @@
+spring:
+  application:
+    name: law-promo
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://localhost:3306/law_promo?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: sq040817
+  jackson:
+    time-zone: Asia/Shanghai
+    date-format: yyyy-MM-dd HH:mm:ss
+    default-property-inclusion: non_null
+    serialization:
+      write-dates-as-timestamps: false
+  servlet:
+    multipart:
+      enabled: true
+      max-file-size: 200MB
+      max-request-size: 200MB
+  elasticsearch:
+    uris: http://localhost:9200
+    connection-timeout: 3s
+    socket-timeout: 10s
+  mail:
+    host: smtp.qq.com
+    port: 465
+    protocol: smtp
+    username: ${MAIL_USERNAME:aisiqi8@qq.com}
+    password: ${MAIL_PASSWORD:vwkvposuijpydfbe}
+    default-encoding: UTF-8
+    properties:
+      mail:
+        smtp:
+          auth: true
+          ssl:
+            enable: true
+          connectiontimeout: 5000
+          timeout: 5000
+          writetimeout: 5000
+
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.law.education.entity
+  configuration:
+    map-underscore-to-camel-case: true
+    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+    cache-enabled: false
+
+server:
+  port: 8080
+  servlet:
+    context-path: /
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+  tomcat:
+    uri-encoding: UTF-8
+
+jwt:
+  secret: law-promo-jwt-secret-key-that-is-long-enough-for-hs256
+  expiration: 7200000
+  refresh-expiration: 604800000
+  header: Authorization
+  prefix: Bearer
+
+business:
+  exam:
+    pass-score: 60
+    question-count: 20
+    time-limit: 1800
+  consult:
+    auto-close-days: 7
+  file:
+    upload-dir: uploads
+    public-url-prefix: /api/files
+  search:
+    elasticsearch:
+      enabled: true
+      use-elasticsearch: true
+      auto-sync-on-startup: true
+  email-code:
+    from: ${MAIL_FROM:${spring.mail.username}}
+    subject: 法治学习服务平台邮箱验证码
+    expire-minutes: 10
+    resend-interval-seconds: 60
+
+logging:
+  level:
+    root: info
+    com.law.education: debug
+    org.apache.ibatis: debug
+    org.springframework.data.elasticsearch: info
+  file:
+    name: logs/law-education.log

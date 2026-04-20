@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.CategoryMapper">
+
+    <resultMap id="CategoryResultMap" type="com.law.education.entity.Category">
+        <id column="id" property="id"/>
+        <result column="parent_id" property="parentId"/>
+        <result column="type" property="type"/>
+        <result column="name" property="name"/>
+        <result column="sort_no" property="sortNo"/>
+        <result column="enabled" property="enabled"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="CategoryResultMap">
+        select id, parent_id, type, name, sort_no, enabled, created_at, updated_at
+        from category
+        where id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="CategoryResultMap">
+        select id, parent_id, type, name, sort_no, enabled, created_at, updated_at
+        from category
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                and name like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.type != null">
+                and type = #{query.type}
+            </if>
+            <if test="query.enabled != null">
+                and enabled = #{query.enabled}
+            </if>
+            <if test="query.parentId != null">
+                and parent_id = #{query.parentId}
+            </if>
+        </where>
+        order by sort_no asc, id asc
+        limit #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="countPage" resultType="java.lang.Long">
+        select count(1)
+        from category
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                and name like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.type != null">
+                and type = #{query.type}
+            </if>
+            <if test="query.enabled != null">
+                and enabled = #{query.enabled}
+            </if>
+            <if test="query.parentId != null">
+                and parent_id = #{query.parentId}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectByType" resultMap="CategoryResultMap">
+        select id, parent_id, type, name, sort_no, enabled, created_at, updated_at
+        from category
+        where type = #{type}
+        <if test="enabled != null">
+            and enabled = #{enabled}
+        </if>
+        order by sort_no asc, id asc
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.Category" useGeneratedKeys="true" keyProperty="id">
+        insert into category (parent_id, type, name, sort_no, enabled, created_at, updated_at)
+        values (#{parentId}, #{type}, #{name}, #{sortNo}, #{enabled}, #{createdAt}, #{updatedAt})
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.Category">
+        update category
+        <set>
+            <if test="parentId != null">parent_id = #{parentId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="name != null">name = #{name},</if>
+            <if test="sortNo != null">sort_no = #{sortNo},</if>
+            <if test="enabled != null">enabled = #{enabled},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from category where id = #{id}
+    </delete>
+</mapper>

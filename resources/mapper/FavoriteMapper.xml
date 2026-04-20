@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.FavoriteMapper">
+
+    <resultMap id="FavoriteItemResultMap" type="com.law.education.vo.FavoriteItemVO">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="target_type" property="targetType"/>
+        <result column="target_id" property="targetId"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="target_title" property="targetTitle"/>
+        <result column="target_summary" property="targetSummary"/>
+        <result column="cover_url" property="coverUrl"/>
+        <result column="target_status" property="targetStatus"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.law.education.entity.Favorite" useGeneratedKeys="true" keyProperty="id">
+        insert into favorite (user_id, target_type, target_id, created_at)
+        values (#{userId}, #{targetType}, #{targetId}, #{createdAt})
+    </insert>
+
+    <delete id="deleteByUserAndTarget">
+        delete from favorite
+        where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </delete>
+
+    <select id="exists" resultType="java.lang.Integer">
+        select count(1)
+        from favorite
+        where user_id = #{userId} and target_type = #{targetType} and target_id = #{targetId}
+    </select>
+
+    <select id="selectPage" resultMap="FavoriteItemResultMap">
+        select f.id,
+               f.user_id,
+               f.target_type,
+               f.target_id,
+               f.created_at,
+               case when f.target_type = 1 then a.title else v.title end as target_title,
+               case when f.target_type = 1 then a.summary else v.description end as target_summary,
+               case when f.target_type = 1 then null else v.cover_url end as cover_url,
+               case when f.target_type = 1 then a.status else v.status end as target_status
+        from favorite f
+                 left join article a on f.target_type = 1 and f.target_id = a.id
+                 left join video v on f.target_type = 2 and f.target_id = v.id
+        <where>
+            <if test="query.userId != null">
+                and f.user_id = #{query.userId}
+            </if>
+            <if test="query.targetType != null">
+                and f.target_type = #{query.targetType}
+            </if>
+        </where>
+        order by f.created_at desc, f.id desc
+        limit #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="countPage" resultType="java.lang.Long">
+        select count(1)
+        from favorite f
+        <where>
+            <if test="query.userId != null">
+                and f.user_id = #{query.userId}
+            </if>
+            <if test="query.targetType != null">
+                and f.target_type = #{query.targetType}
+            </if>
+        </where>
+    </select>
+</mapper>

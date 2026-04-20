@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.UserMapper">
+
+    <resultMap id="UserResultMap" type="com.law.education.entity.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="password_hash" property="passwordHash"/>
+        <result column="nickname" property="nickname"/>
+        <result column="phone" property="phone"/>
+        <result column="email" property="email"/>
+        <result column="status" property="status"/>
+        <result column="locked_until" property="lockedUntil"/>
+        <result column="last_login_at" property="lastLoginAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="BaseColumns">
+        id, username, password_hash, nickname, phone, email,
+        status, locked_until, last_login_at, created_at, updated_at
+    </sql>
+
+    <select id="selectById" resultMap="UserResultMap">
+        select <include refid="BaseColumns"/>
+        from `user`
+        where id = #{id}
+    </select>
+
+    <select id="selectByUsername" resultMap="UserResultMap">
+        select <include refid="BaseColumns"/>
+        from `user`
+        where username = #{username}
+    </select>
+
+    <select id="selectByPhone" resultMap="UserResultMap">
+        select <include refid="BaseColumns"/>
+        from `user`
+        where phone = #{phone}
+    </select>
+
+    <select id="selectByEmail" resultMap="UserResultMap">
+        select <include refid="BaseColumns"/>
+        from `user`
+        where email = #{email}
+    </select>
+
+    <select id="selectPage" resultMap="UserResultMap">
+        select <include refid="BaseColumns"/>
+        from `user`
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                and (
+                    username like concat('%', #{query.keyword}, '%')
+                    or nickname like concat('%', #{query.keyword}, '%')
+                    or phone like concat('%', #{query.keyword}, '%')
+                    or email like concat('%', #{query.keyword}, '%')
+                )
+            </if>
+            <if test="query.status != null">
+                and status = #{query.status}
+            </if>
+        </where>
+        order by id desc
+        limit #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="countPage" resultType="java.lang.Long">
+        select count(1)
+        from `user`
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                and (
+                    username like concat('%', #{query.keyword}, '%')
+                    or nickname like concat('%', #{query.keyword}, '%')
+                    or phone like concat('%', #{query.keyword}, '%')
+                    or email like concat('%', #{query.keyword}, '%')
+                )
+            </if>
+            <if test="query.status != null">
+                and status = #{query.status}
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.User" useGeneratedKeys="true" keyProperty="id">
+        insert into `user` (
+            username, password_hash, nickname, phone, email,
+            status, locked_until, last_login_at, created_at, updated_at
+        ) values (
+            #{username}, #{passwordHash}, #{nickname}, #{phone}, #{email},
+            #{status}, #{lockedUntil}, #{lastLoginAt}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.User">
+        update `user`
+        <set>
+            <if test="username != null">username = #{username},</if>
+            <if test="passwordHash != null">password_hash = #{passwordHash},</if>
+            <if test="nickname != null">nickname = #{nickname},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="email != null">email = #{email},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="lockedUntil != null">locked_until = #{lockedUntil},</if>
+            <if test="lastLoginAt != null">last_login_at = #{lastLoginAt},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update `user`
+        set status = #{status},
+            locked_until = #{lockedUntil},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateLastLogin">
+        update `user`
+        set last_login_at = #{lastLoginAt},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <select id="selectRolesByUserId" resultType="com.law.education.entity.Role">
+        select r.id, r.code, r.name, r.created_at
+        from user_role ur
+                 inner join role r on ur.role_id = r.id
+        where ur.user_id = #{userId}
+        order by r.id asc
+    </select>
+</mapper>

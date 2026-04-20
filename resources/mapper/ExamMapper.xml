@@ -1,0 +1,60 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.ExamMapper">
+
+    <resultMap id="ExamResultMap" type="com.law.education.entity.Exam">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="start_at" property="startAt"/>
+        <result column="submit_at" property="submitAt"/>
+        <result column="duration_sec" property="durationSec"/>
+        <result column="total_score" property="totalScore"/>
+        <result column="pass_score" property="passScore"/>
+        <result column="score" property="score"/>
+        <result column="passed" property="passed"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="ExamResultMap">
+        select id, user_id, start_at, submit_at, duration_sec, total_score, pass_score, score, passed, status, created_at
+        from exam
+        where id = #{id}
+    </select>
+
+    <select id="selectPageByUser" resultMap="ExamResultMap">
+        select id, user_id, start_at, submit_at, duration_sec, total_score, pass_score, score, passed, status, created_at
+        from exam
+        where user_id = #{userId}
+        order by created_at desc, id desc
+        limit #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="countPageByUser" resultType="java.lang.Long">
+        select count(1) from exam where user_id = #{userId}
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.Exam" useGeneratedKeys="true" keyProperty="id">
+        insert into exam (
+            user_id, start_at, submit_at, duration_sec, total_score, pass_score, score, passed, status, created_at
+        ) values (
+            #{userId}, #{startAt}, #{submitAt}, #{durationSec}, #{totalScore}, #{passScore}, #{score}, #{passed}, #{status}, #{createdAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.Exam">
+        update exam
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="startAt != null">start_at = #{startAt},</if>
+            <if test="submitAt != null">submit_at = #{submitAt},</if>
+            <if test="durationSec != null">duration_sec = #{durationSec},</if>
+            <if test="totalScore != null">total_score = #{totalScore},</if>
+            <if test="passScore != null">pass_score = #{passScore},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="passed != null">passed = #{passed},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        where id = #{id}
+    </update>
+</mapper>

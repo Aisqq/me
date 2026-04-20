@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.QuestionMapper">
+
+    <resultMap id="QuestionResultMap" type="com.law.education.entity.Question">
+        <id column="id" property="id"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="type" property="type"/>
+        <result column="difficulty" property="difficulty"/>
+        <result column="stem" property="stem"/>
+        <result column="options_json" property="optionsJson"/>
+        <result column="answer" property="answer"/>
+        <result column="analysis" property="analysis"/>
+        <result column="score" property="score"/>
+        <result column="status" property="status"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <sql id="BaseColumns">
+        id, category_id, type, difficulty, stem, options_json, answer, analysis, score, status, created_at
+    </sql>
+
+    <select id="selectById" resultMap="QuestionResultMap">
+        select <include refid="BaseColumns"/>
+        from question
+        where id = #{id}
+    </select>
+
+    <select id="selectAll" resultMap="QuestionResultMap">
+        select <include refid="BaseColumns"/>
+        from question
+        order by id desc
+    </select>
+
+    <select id="selectByIds" resultMap="QuestionResultMap">
+        select <include refid="BaseColumns"/>
+        from question
+        where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <select id="selectPage" resultMap="QuestionResultMap">
+        select <include refid="BaseColumns"/>
+        from question
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                and stem like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.categoryId != null">
+                and category_id = #{query.categoryId}
+            </if>
+            <if test="query.type != null">
+                and type = #{query.type}
+            </if>
+            <if test="query.difficulty != null">
+                and difficulty = #{query.difficulty}
+            </if>
+            <if test="query.status != null">
+                and status = #{query.status}
+            </if>
+        </where>
+        order by created_at desc, id desc
+        limit #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="countPage" resultType="java.lang.Long">
+        select count(1)
+        from question
+        <where>
+            <if test="query.keyword != null and query.keyword != ''">
+                and stem like concat('%', #{query.keyword}, '%')
+            </if>
+            <if test="query.categoryId != null">
+                and category_id = #{query.categoryId}
+            </if>
+            <if test="query.type != null">
+                and type = #{query.type}
+            </if>
+            <if test="query.difficulty != null">
+                and difficulty = #{query.difficulty}
+            </if>
+            <if test="query.status != null">
+                and status = #{query.status}
+            </if>
+        </where>
+    </select>
+
+    <select id="selectRandom" resultMap="QuestionResultMap">
+        select <include refid="BaseColumns"/>
+        from question
+        where status = 1
+        <if test="categoryId != null">
+            and category_id = #{categoryId}
+        </if>
+        order by rand()
+        limit #{limit}
+    </select>
+
+    <select id="search" resultMap="QuestionResultMap">
+        select <include refid="BaseColumns"/>
+        from question
+        where status = 1
+          and (stem like concat('%', #{keyword}, '%') or analysis like concat('%', #{keyword}, '%'))
+        order by created_at desc, id desc
+        limit #{limit}
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.Question" useGeneratedKeys="true" keyProperty="id">
+        insert into question (
+            category_id, type, difficulty, stem, options_json, answer,
+            analysis, score, status, created_at
+        ) values (
+            #{categoryId}, #{type}, #{difficulty}, #{stem}, #{optionsJson}, #{answer},
+            #{analysis}, #{score}, #{status}, #{createdAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.Question">
+        update question
+        <set>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="type != null">type = #{type},</if>
+            <if test="difficulty != null">difficulty = #{difficulty},</if>
+            <if test="stem != null">stem = #{stem},</if>
+            <if test="optionsJson != null">options_json = #{optionsJson},</if>
+            <if test="answer != null">answer = #{answer},</if>
+            <if test="analysis != null">analysis = #{analysis},</if>
+            <if test="score != null">score = #{score},</if>
+            <if test="status != null">status = #{status},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <delete id="deleteById">
+        delete from question where id = #{id}
+    </delete>
+</mapper>

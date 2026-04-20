@@ -1,0 +1,136 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.law.education.mapper.ConsultTicketMapper">
+
+    <resultMap id="ConsultTicketResultMap" type="com.law.education.entity.ConsultTicket">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="category_id" property="categoryId"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="question" property="question"/>
+        <result column="status" property="status"/>
+        <result column="first_reply_at" property="firstReplyAt"/>
+        <result column="closed_at" property="closedAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <sql id="BaseColumns">
+        id, user_id, category_id, handler_id, question, status, first_reply_at, closed_at, created_at, updated_at
+    </sql>
+
+    <select id="selectById" resultMap="ConsultTicketResultMap">
+        select <include refid="BaseColumns"/>
+        from consult_ticket
+        where id = #{id}
+    </select>
+
+    <select id="selectPage" resultMap="ConsultTicketResultMap">
+        select <include refid="BaseColumns"/>
+        from consult_ticket
+        <where>
+            <if test="query.userId != null">
+                and user_id = #{query.userId}
+            </if>
+            <if test="query.handlerId != null">
+                and handler_id = #{query.handlerId}
+            </if>
+            <if test="query.categoryId != null">
+                and category_id = #{query.categoryId}
+            </if>
+            <if test="query.status != null">
+                and status = #{query.status}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                and question like concat('%', #{query.keyword}, '%')
+            </if>
+        </where>
+        order by created_at desc, id desc
+        limit #{query.offset}, #{query.pageSize}
+    </select>
+
+    <select id="countPage" resultType="java.lang.Long">
+        select count(1)
+        from consult_ticket
+        <where>
+            <if test="query.userId != null">
+                and user_id = #{query.userId}
+            </if>
+            <if test="query.handlerId != null">
+                and handler_id = #{query.handlerId}
+            </if>
+            <if test="query.categoryId != null">
+                and category_id = #{query.categoryId}
+            </if>
+            <if test="query.status != null">
+                and status = #{query.status}
+            </if>
+            <if test="query.keyword != null and query.keyword != ''">
+                and question like concat('%', #{query.keyword}, '%')
+            </if>
+        </where>
+    </select>
+
+    <insert id="insert" parameterType="com.law.education.entity.ConsultTicket" useGeneratedKeys="true" keyProperty="id">
+        insert into consult_ticket (
+            user_id, category_id, handler_id, question, status, first_reply_at, closed_at, created_at, updated_at
+        ) values (
+            #{userId}, #{categoryId}, #{handlerId}, #{question}, #{status}, #{firstReplyAt}, #{closedAt}, #{createdAt}, #{updatedAt}
+        )
+    </insert>
+
+    <update id="update" parameterType="com.law.education.entity.ConsultTicket">
+        update consult_ticket
+        <set>
+            <if test="userId != null">user_id = #{userId},</if>
+            <if test="categoryId != null">category_id = #{categoryId},</if>
+            <if test="handlerId != null">handler_id = #{handlerId},</if>
+            <if test="question != null">question = #{question},</if>
+            <if test="status != null">status = #{status},</if>
+            <if test="firstReplyAt != null">first_reply_at = #{firstReplyAt},</if>
+            <if test="closedAt != null">closed_at = #{closedAt},</if>
+            <if test="updatedAt != null">updated_at = #{updatedAt},</if>
+        </set>
+        where id = #{id}
+    </update>
+
+    <update id="updateAssign">
+        update consult_ticket
+        set handler_id = #{handlerId},
+            status = #{status},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateStatus">
+        update consult_ticket
+        set status = #{status},
+            closed_at = #{closedAt},
+            updated_at = now()
+        where id = #{id}
+    </update>
+
+    <update id="updateFirstReply">
+        update consult_ticket
+        set first_reply_at = #{firstReplyAt},
+            status = #{status},
+            updated_at = now()
+        where id = #{id}
+          and first_reply_at is null
+    </update>
+
+    <select id="countByStatus" resultType="java.lang.Long">
+        select count(1) from consult_ticket where status = #{status}
+    </select>
+
+    <select id="countAll" resultType="java.lang.Long">
+        select count(1) from consult_ticket
+    </select>
+
+    <select id="countResponseWithin24Hours" resultType="java.lang.Long">
+        select count(1)
+        from consult_ticket
+        where first_reply_at is not null
+          and timestampdiff(hour, created_at, first_reply_at) &lt;= 24
+    </select>
+</mapper>
